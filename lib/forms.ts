@@ -1,3 +1,4 @@
+import type { Box } from "@/lib/leitner";
 import type { FieldErrors } from "@/lib/validation";
 
 /** What a form's server action sends back to the browser after each submit. */
@@ -31,5 +32,9 @@ export const initialCardForm: CardForm = {
   version: 0,
 };
 
+/** What the study page gets back after grading a card. */
+export type AnswerResult = { ok: true; box: Box } | { ok: false; error: string };
+
 export const SAVE_FAILED = "Something went wrong. Try again.";
 export const DECK_NOT_FOUND = "Deck not found";
+export const CARD_NOT_FOUND = "Card not found";

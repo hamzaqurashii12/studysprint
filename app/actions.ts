@@ -4,7 +4,15 @@
 // its input on the server, because anyone can call these endpoints directly.
 
 import { revalidatePath } from "next/cache";
-import { DECK_NOT_FOUND, SAVE_FAILED, type CardForm, type DeckForm } from "@/lib/forms";
+import {
+  CARD_NOT_FOUND,
+  DECK_NOT_FOUND,
+  SAVE_FAILED,
+  type AnswerResult,
+  type CardForm,
+  type DeckForm,
+} from "@/lib/forms";
+import { nextBox, type Box } from "@/lib/leitner";
 import * as store from "@/lib/store";
 import { isUuid, validateCard, validateDeckName } from "@/lib/validation";
 
@@ -58,4 +66,32 @@ export async function addCardAction(previous: CardForm, formData: FormData): Pro
   revalidatePath(`/decks/${deckId}`);
   revalidatePath("/");
   return { status: "success", errors: {}, values: { front: "", back: "" }, version };
+}
+
+/**
+ * Records Got it (correct = true) or Missed it (false) for a card. The browser
+ * sends no box number: the server reads the stored box and works out the next one.
+ */
+export async function answerCardAction(cardId: string, correct: boolean): Promise<AnswerResult> {
+  if (typeof cardId !== "string" || !isUuid(cardId) || typeof correct !== "boolean") {
+    return { ok: false, error: CARD_NOT_FOUND };
+  }
+
+  let deckId: string;
+  let box: Box;
+  try {
+    const card = await store.getCard(cardId);
+    if (!card) return { ok: false, error: CARD_NOT_FOUND };
+    box = nextBox(card.box, correct);
+    await store.setCardBox(card.id, box);
+    deckId = card.deckId;
+  } catch (error) {
+    console.error(error);
+    return { ok: false, error: SAVE_FAILED };
+  }
+
+  // Refresh the pages that show boxes, but not the study page itself.
+  revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/");
+  return { ok: true, box };
 }
