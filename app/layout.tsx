@@ -13,6 +13,9 @@ const display = Newsreader({
 const body = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
   variable: "--font-atkinson",
+  // Next has no fallback metrics for this newer font yet; skip the adjustment
+  // instead of warning on every request.
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

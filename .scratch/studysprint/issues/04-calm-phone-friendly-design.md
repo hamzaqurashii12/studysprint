@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Study a deck with Leitner boxes)
 
-**Status:** done
+**Status:** resolved
 
 - [x] The design direction (palette, fonts, motion) is written down in a short note and applied consistently through shared theme tokens.
 - [x] The study card is large, readable and centred. It flips with a 3D turn to show the answer; with reduced motion it cross-fades instead.

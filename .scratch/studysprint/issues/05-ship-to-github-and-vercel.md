@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Create and list decks). Deploy early: every later ticket then redeploys itself.
 
-**Status:** in progress (waiting on the owner's GitHub, Supabase and Vercel accounts)
+**Status:** claimed (waiting on the owner's GitHub, Supabase and Vercel accounts)
 
 - [ ] A public GitHub repo holds every commit and the ticket branches. There's no `.env` file or key anywhere in its history (AC-30).
 - [ ] The Vercel project is imported from GitHub, both environment variables are set (Production and Preview), and the deploy succeeds.

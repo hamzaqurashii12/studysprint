@@ -1,15 +1,11 @@
 import { nextBox, studyOrder, type Box } from "@/lib/leitner";
+import type { Card } from "@/lib/types";
 
 // One study session as plain data: a single pass over a deck, lowest box first,
 // every card shown once. Pure functions, so the study page logic is testable.
 
-export type StudyCard = {
-  id: string;
-  front: string;
-  back: string;
-  box: Box;
-  createdAt: string;
-};
+/** A card as the study page needs it (the deck id isn't needed there). */
+export type StudyCard = Omit<Card, "deckId">;
 
 export type StudySession = {
   /** Every card in the deck, with its latest box. */
@@ -51,14 +47,16 @@ export function revealAnswer(session: StudySession): StudySession {
 /**
  * Grades the card on screen and moves on. Ignored until the answer has been
  * revealed, so students see the back before they judge themselves.
+ * `savedBox` is the box the server actually stored; it wins over the local guess.
  */
-export function gradeCurrentCard(session: StudySession, correct: boolean): StudySession {
+export function gradeCurrentCard(session: StudySession, correct: boolean, savedBox?: Box): StudySession {
   const card = currentCard(session);
   if (!card || !session.revealed) return session;
+  const box = savedBox ?? nextBox(card.box, correct);
 
   return {
     ...session,
-    cards: session.cards.map((c) => (c.id === card.id ? { ...c, box: nextBox(c.box, correct) } : c)),
+    cards: session.cards.map((c) => (c.id === card.id ? { ...c, box } : c)),
     position: session.position + 1,
     revealed: false,
     got: session.got + (correct ? 1 : 0),

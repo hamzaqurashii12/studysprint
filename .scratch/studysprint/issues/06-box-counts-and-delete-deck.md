@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (Add cards to a deck, with validation). It's a stretch goal, so start it only once tickets 01 to 04 work end to end.
 
-**Status:** done
+**Status:** resolved
 
 - [x] Each deck on the home page shows its per-box counts for boxes 1 to 5 (AC-32).
 - [x] "Delete deck" first shows "Are you sure? This deletes the deck and its N cards." with "Yes, delete deck" and "Cancel" (AC-31).

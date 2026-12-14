@@ -1,21 +1,13 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { AddCardForm } from "@/components/add-card-form";
 import { CardList } from "@/components/card-list";
 import { DeleteDeckButton } from "@/components/delete-deck-button";
 import { cardCountLabel } from "@/lib/format";
-import { getDeck, listCards } from "@/lib/store";
-import { isUuid } from "@/lib/validation";
+import { loadDeckWithCards } from "@/lib/load-deck";
 
 /** The deck page body: header, add-card form and card list. Read per request. */
 export async function DeckView({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  await connection();
-  if (!isUuid(id)) notFound();
-
-  const [deck, cards] = await Promise.all([getDeck(id), listCards(id)]);
-  if (!deck) notFound();
+  const { deck, cards } = await loadDeckWithCards(params);
 
   return (
     <div className="flex flex-col gap-10">
