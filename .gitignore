@@ -3,3 +3,14 @@ node_modules
 .next
 .vercel
 .DS_Store
+
+# Next.js and TypeScript build output
+/out
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# logs and private keys
+npm-debug.log*
+*.pem
