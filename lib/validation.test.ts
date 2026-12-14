@@ -49,6 +49,15 @@ describe("validateCard", () => {
     });
   });
 
+  it("counts a line break as one character even when the browser sends it as \\r\\n", () => {
+    // Forms submit textarea line breaks as "\r\n"; the on-screen counter sees "\n".
+    const front = "a".repeat(198) + "\r\n" + "b"; // 200 characters on screen
+    expect(validateCard({ front, back: "ok" })).toEqual({
+      ok: true,
+      value: { front: "a".repeat(198) + "\n" + "b", back: "ok" },
+    });
+  });
+
   it("counts an emoji as one character, like the database does", () => {
     expect(validateCard({ front: "😀".repeat(200), back: "ok" }).ok).toBe(true);
     expect(validateCard({ front: "😀".repeat(201), back: "ok" })).toEqual({
