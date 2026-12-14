@@ -1,4 +1,4 @@
-import type { Box } from "@/lib/leitner";
+import { countByBox, type Box } from "@/lib/leitner";
 import type * as RealStore from "@/lib/store";
 import type { Card, Deck, DeckSummary } from "@/lib/types";
 
@@ -20,10 +20,18 @@ export function createMemoryStore() {
 
   const store = {
     async listDecks(): Promise<DeckSummary[]> {
-      return [...decks].sort(newestFirst).map((deck) => ({
-        ...deck,
-        cardCount: cards.filter((card) => card.deckId === deck.id).length,
-      }));
+      return [...decks].sort(newestFirst).map((deck) => {
+        const deckCards = cards.filter((card) => card.deckId === deck.id);
+        return { ...deck, cardCount: deckCards.length, boxCounts: countByBox(deckCards) };
+      });
+    },
+
+    /** Like the real one: removes the deck and (cascade) its cards. */
+    async deleteDeck(id: string): Promise<boolean> {
+      const existed = decks.some((deck) => deck.id === id);
+      decks = decks.filter((deck) => deck.id !== id);
+      cards = cards.filter((card) => card.deckId !== id);
+      return existed;
     },
 
     async getDeck(id: string): Promise<Deck | null> {

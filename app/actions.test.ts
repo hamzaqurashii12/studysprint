@@ -2,11 +2,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The database boundary: swap the Supabase store for the in-memory fake.
 vi.mock("@/lib/store", async () => (await import("@/test/memory-store")).createMemoryStore());
-// revalidatePath only works inside a real Next.js request, so stub it.
+// revalidatePath and redirect only work inside a real Next.js request, so stub
+// them. Like the real redirect, the stub throws to stop the action there.
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(() => {
+    throw new Error("NEXT_REDIRECT");
+  }),
+}));
 
+import { redirect } from "next/navigation";
 import * as store from "@/lib/store";
-import { addCardAction, answerCardAction, createDeckAction } from "@/app/actions";
+import { addCardAction, answerCardAction, createDeckAction, deleteDeckAction } from "@/app/actions";
 import { initialCardForm, initialDeckForm } from "@/lib/forms";
 import type { MemoryStore } from "@/test/memory-store";
 
@@ -19,7 +26,10 @@ function formData(fields: Record<string, string>): FormData {
   return data;
 }
 
-beforeEach(() => memory.reset());
+beforeEach(() => {
+  memory.reset();
+  vi.mocked(redirect).mockClear();
+});
 
 describe("createDeckAction", () => {
   it("saves a valid deck with its name trimmed and clears the form", async () => {
@@ -120,6 +130,32 @@ describe("answerCardAction", () => {
     'returns "Card not found" for card id %s',
     async (cardId) => {
       expect(await answerCardAction(cardId, true)).toEqual({ ok: false, error: "Card not found" });
+    },
+  );
+});
+
+describe("deleteDeckAction", () => {
+  it("deletes the deck and all its cards, then goes back to the home page", async () => {
+    const deck = await store.createDeck("Biology");
+    await store.createCard(deck.id, { front: "Q1", back: "A1" });
+    await store.createCard(deck.id, { front: "Q2", back: "A2" });
+    const other = await store.createDeck("History");
+
+    await expect(deleteDeckAction(deck.id)).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(redirect).toHaveBeenCalledWith("/");
+    expect(await store.getDeck(deck.id)).toBeNull();
+    expect(await store.listCards(deck.id)).toEqual([]);
+    expect((await store.listDecks()).map((d) => d.id)).toEqual([other.id]);
+  });
+
+  it.each(["not-a-uuid", "6f1c1f9e-2a7a-4c3e-9b1e-1a2b3c4d5e6f"])(
+    'returns "Deck not found" for deck id %s and deletes nothing',
+    async (deckId) => {
+      const deck = await store.createDeck("Biology");
+
+      expect(await deleteDeckAction(deckId)).toEqual({ ok: false, error: "Deck not found" });
+      expect(await store.getDeck(deck.id)).not.toBeNull();
     },
   );
 });
