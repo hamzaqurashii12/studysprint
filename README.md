@@ -35,6 +35,7 @@ A study session goes through the deck once: **lowest box first**, and the oldest
 | PRD (spec) | [`.scratch/studysprint/spec.md`](.scratch/studysprint/spec.md) |
 | Tickets (one per file, with blockers) | [`.scratch/studysprint/issues/`](.scratch/studysprint/issues/) |
 | Project rules for Claude Code | [`CLAUDE.md`](CLAUDE.md) |
+| Skills used, and how | [`skill.md`](skill.md) |
 | Skills setup (local markdown issue tracker) | [`docs/agents/`](docs/agents/) |
 | Database schema | [`supabase/schema.sql`](supabase/schema.sql) |
 
