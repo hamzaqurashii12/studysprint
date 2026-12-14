@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Deck, DeckSummary } from "@/lib/types";
+import type { Card, Deck, DeckSummary } from "@/lib/types";
 
 // The only module that talks to Supabase. It runs on the server only and uses
 // the secret key, which bypasses row level security (the browser gets nothing).
@@ -30,9 +30,30 @@ function fail(doing: string, error: { message: string }): never {
 
 type DeckRow = { id: string; name: string; created_at: string };
 
+type CardRow = {
+  id: string;
+  deck_id: string;
+  front: string;
+  back: string;
+  box: number;
+  created_at: string;
+};
+
+const DECK_COLUMNS = "id, name, created_at";
+const CARD_COLUMNS = "id, deck_id, front, back, box, created_at";
+
 const toDeck = (row: DeckRow): Deck => ({
   id: row.id,
   name: row.name,
+  createdAt: row.created_at,
+});
+
+const toCard = (row: CardRow): Card => ({
+  id: row.id,
+  deckId: row.deck_id,
+  front: row.front,
+  back: row.back,
+  box: row.box,
   createdAt: row.created_at,
 });
 
@@ -48,12 +69,38 @@ export async function listDecks(): Promise<DeckSummary[]> {
   return rows.map((row) => ({ ...toDeck(row), cardCount: row.cards[0]?.count ?? 0 }));
 }
 
+/** One deck, or null if there's no deck with this id. */
+export async function getDeck(id: string): Promise<Deck | null> {
+  const { data, error } = await db().from("decks").select(DECK_COLUMNS).eq("id", id).maybeSingle();
+  if (error) fail("loading a deck", error);
+  return data ? toDeck(data as DeckRow) : null;
+}
+
 export async function createDeck(name: string): Promise<Deck> {
-  const { data, error } = await db()
-    .from("decks")
-    .insert({ name })
-    .select("id, name, created_at")
-    .single();
+  const { data, error } = await db().from("decks").insert({ name }).select(DECK_COLUMNS).single();
   if (error) fail("creating a deck", error);
   return toDeck(data as DeckRow);
+}
+
+/** A deck's cards, newest first. */
+export async function listCards(deckId: string): Promise<Card[]> {
+  const { data, error } = await db()
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .eq("deck_id", deckId)
+    .order("created_at", { ascending: false })
+    .order("id");
+  if (error) fail("listing cards", error);
+  return (data as CardRow[]).map(toCard);
+}
+
+/** Adds a card. The database puts every new card in box 1. */
+export async function createCard(deckId: string, input: { front: string; back: string }): Promise<Card> {
+  const { data, error } = await db()
+    .from("cards")
+    .insert({ deck_id: deckId, front: input.front, back: input.back })
+    .select(CARD_COLUMNS)
+    .single();
+  if (error) fail("adding a card", error);
+  return toCard(data as CardRow);
 }

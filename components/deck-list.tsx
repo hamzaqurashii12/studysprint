@@ -1,7 +1,7 @@
+import Link from "next/link";
 import { connection } from "next/server";
+import { cardCountLabel } from "@/lib/format";
 import { listDecks } from "@/lib/store";
-
-const cardCountLabel = (count: number) => (count === 1 ? "1 card" : `${count} cards`);
 
 /** The deck list. Reads from the database on every request, never at build time. */
 export async function DeckList() {
@@ -15,12 +15,14 @@ export async function DeckList() {
   return (
     <ul className="flex flex-col gap-2">
       {decks.map((deck) => (
-        <li
-          key={deck.id}
-          className="flex items-center justify-between gap-4 rounded-md border border-black/10 bg-white px-4 py-3"
-        >
-          <span className="font-medium break-words">{deck.name}</span>
-          <span className="shrink-0 text-sm text-black/60">{cardCountLabel(deck.cardCount)}</span>
+        <li key={deck.id}>
+          <Link
+            href={`/decks/${deck.id}`}
+            className="flex min-h-11 items-center justify-between gap-4 rounded-md border border-black/10 bg-white px-4 py-3 hover:border-black/30"
+          >
+            <span className="font-medium break-words">{deck.name}</span>
+            <span className="shrink-0 text-sm text-black/60">{cardCountLabel(deck.cardCount)}</span>
+          </Link>
         </li>
       ))}
     </ul>

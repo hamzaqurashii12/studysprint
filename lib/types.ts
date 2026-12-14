@@ -10,3 +10,13 @@ export type Deck = {
 export type DeckSummary = Deck & {
   cardCount: number;
 };
+
+export type Card = {
+  id: string;
+  deckId: string;
+  front: string;
+  back: string;
+  /** Leitner box, 1 (know least) to 5 (know best). New cards start in box 1. */
+  box: number;
+  createdAt: string;
+};

@@ -4,9 +4,9 @@
 // its input on the server, because anyone can call these endpoints directly.
 
 import { revalidatePath } from "next/cache";
-import { SAVE_FAILED, type DeckForm } from "@/lib/forms";
+import { DECK_NOT_FOUND, SAVE_FAILED, type CardForm, type DeckForm } from "@/lib/forms";
 import * as store from "@/lib/store";
-import { validateDeckName } from "@/lib/validation";
+import { isUuid, validateCard, validateDeckName } from "@/lib/validation";
 
 /** Reads one text field from a submitted form ("" if it's missing or not text). */
 function textField(formData: FormData, name: string): string {
@@ -32,4 +32,30 @@ export async function createDeckAction(previous: DeckForm, formData: FormData): 
 
   revalidatePath("/");
   return { status: "success", errors: {}, values: { name: "" }, version };
+}
+
+/** Adds a card to a deck. The deck id comes from a hidden form field. */
+export async function addCardAction(previous: CardForm, formData: FormData): Promise<CardForm> {
+  const deckId = textField(formData, "deckId");
+  const values = { front: textField(formData, "front"), back: textField(formData, "back") };
+  const version = previous.version + 1;
+  const failed = (message: string): CardForm => ({ status: "error", errors: {}, message, values, version });
+
+  const result = validateCard(values);
+  if (!result.ok) {
+    return { status: "error", errors: result.errors, values, version };
+  }
+
+  try {
+    const deck = isUuid(deckId) ? await store.getDeck(deckId) : null;
+    if (!deck) return failed(DECK_NOT_FOUND);
+    await store.createCard(deck.id, result.value);
+  } catch (error) {
+    console.error(error);
+    return failed(SAVE_FAILED);
+  }
+
+  revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/");
+  return { status: "success", errors: {}, values: { front: "", back: "" }, version };
 }

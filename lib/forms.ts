@@ -22,4 +22,14 @@ export const initialDeckForm: DeckForm = {
   version: 0,
 };
 
+export type CardForm = FormState<"front" | "back">;
+
+export const initialCardForm: CardForm = {
+  status: "idle",
+  errors: {},
+  values: { front: "", back: "" },
+  version: 0,
+};
+
 export const SAVE_FAILED = "Something went wrong. Try again.";
+export const DECK_NOT_FOUND = "Deck not found";
