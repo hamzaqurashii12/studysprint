@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 (Create and list decks). Deploy early: every later ticket then redeploys itself.
 
-**Status:** claimed (only step left: switch the GitHub repo to Public)
+**Status:** resolved
 
-- [ ] A public GitHub repo holds every commit and the ticket branches. There's no `.env` file or key anywhere in its history (AC-30).
+- [x] A public GitHub repo holds every commit and the ticket branches. There's no `.env` file or key anywhere in its history (AC-30).
 - [x] The Vercel project is imported from GitHub, both environment variables are set (Production and Preview), and the deploy succeeds.
 - [x] The smoke test passes on the live URL: create a deck, add 3 cards, study them, and see the boxes change on the deck page (AC-29).
 - [x] A push to `main` triggers a new production deploy automatically.
@@ -39,4 +39,4 @@
   - the test deck was deleted through "Are you sure?"
 - **CI:** all 5 GitHub Actions runs are green so far.
 - **Region:** responses came from `sin1::iad1`, meaning Vercel's Singapore edge, functions in Washington, and the database in London. `vercel.json` now pins the functions to `lhr1` (London) next to the database. This push also checks that a push to `main` redeploys by itself.
-- **Still open:** the repo is **private**. The brief needs it public, so the owner switches it in Settings → General → Danger Zone.
+- **Resolved:** the owner switched the repo to **public**. The repo, PRD and tickets links all open without signing in.
