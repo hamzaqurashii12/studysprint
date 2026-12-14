@@ -7,6 +7,9 @@ The PRD and tickets are in this repo (created by /to-spec and /to-tickets).
 Next.js (App Router, TypeScript), Tailwind, Supabase Postgres, Vitest.
 Deployed on Vercel. Package manager: npm. No AI or paid APIs.
 
+Next.js 16.5 has breaking changes (Cache Components are on): read @AGENTS.md and the
+bundled docs in node_modules/next/dist/docs/ before writing Next.js code.
+
 ## Commands
 npm run dev | npm test | npm run lint | npm run build
 
