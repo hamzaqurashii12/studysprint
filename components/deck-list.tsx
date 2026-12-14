@@ -9,19 +9,25 @@ export async function DeckList() {
   const decks = await listDecks();
 
   if (decks.length === 0) {
-    return <p className="text-black/60">No decks yet. Create your first one above.</p>;
+    return (
+      <p className="rounded-2xl border-2 border-dashed border-line px-5 py-8 text-center text-ink-soft">
+        No decks yet. Create your first one above.
+      </p>
+    );
   }
 
   return (
-    <ul className="flex flex-col gap-2">
-      {decks.map((deck) => (
-        <li key={deck.id}>
+    <ul className="grid gap-4 sm:grid-cols-2">
+      {decks.map((deck, i) => (
+        <li key={deck.id} className="rise" style={{ "--i": Math.min(i, 8) } as React.CSSProperties}>
           <Link
             href={`/decks/${deck.id}`}
-            className="flex min-h-11 items-center justify-between gap-4 rounded-md border border-black/10 bg-white px-4 py-3 hover:border-black/30"
+            className="paper-card group flex min-h-28 flex-col justify-between gap-4 p-5 transition-transform hover:-translate-y-0.5"
           >
-            <span className="font-medium break-words">{deck.name}</span>
-            <span className="shrink-0 text-sm text-black/60">{cardCountLabel(deck.cardCount)}</span>
+            <span className="font-display text-xl leading-snug font-semibold break-words group-hover:text-accent">
+              {deck.name}
+            </span>
+            <span className="text-sm font-semibold text-ink-soft">{cardCountLabel(deck.cardCount)}</span>
           </Link>
         </li>
       ))}

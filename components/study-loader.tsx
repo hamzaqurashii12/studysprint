@@ -16,10 +16,10 @@ export async function StudyLoader({ params }: { params: Promise<{ id: string }> 
 
   if (cards.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3 py-10">
-        <h1 className="text-2xl font-semibold break-words">{deck.name}</h1>
-        <p className="text-black/60">No cards to study yet.</p>
-        <Link href={`/decks/${deck.id}`} className="font-medium underline underline-offset-4">
+      <div className="paper-card flex flex-col items-start gap-3 p-6 sm:p-10">
+        <h1 className="font-display text-3xl font-semibold break-words">{deck.name}</h1>
+        <p className="text-ink-soft">No cards to study yet.</p>
+        <Link href={`/decks/${deck.id}`} className="btn btn-primary">
           Add cards to this deck
         </Link>
       </div>

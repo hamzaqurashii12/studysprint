@@ -17,29 +17,29 @@ export async function DeckView({ params }: { params: Promise<{ id: string }> }) 
   if (!deck) notFound();
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col items-start gap-3">
+    <div className="flex flex-col gap-10">
+      <section className="rise flex flex-col gap-4">
+        <Link href="/" className="text-sm font-semibold text-ink-soft hover:text-ink">
+          ← All decks
+        </Link>
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-semibold break-words">{deck.name}</h1>
-          <p className="text-black/60">{cardCountLabel(cards.length)}</p>
+          <h1 className="font-display text-4xl leading-tight font-semibold break-words">{deck.name}</h1>
+          <p className="font-semibold text-ink-soft">{cardCountLabel(cards.length)}</p>
         </div>
-        <Link
-          href={`/decks/${deck.id}/study`}
-          className="flex min-h-11 items-center rounded-md bg-foreground px-5 font-medium text-background"
-        >
+        <Link href={`/decks/${deck.id}/study`} className="btn btn-primary self-stretch text-lg sm:self-start">
           Study this deck
         </Link>
       </section>
 
-      <section aria-labelledby="add-card-heading" className="flex flex-col gap-3">
-        <h2 id="add-card-heading" className="text-lg font-semibold">
+      <section aria-labelledby="add-card-heading" className="paper-card rise flex flex-col gap-4 p-5 [--i:1] sm:p-6">
+        <h2 id="add-card-heading" className="font-display text-2xl font-semibold">
           Add a card
         </h2>
         <AddCardForm deckId={deck.id} />
       </section>
 
-      <section aria-labelledby="cards-heading" className="flex flex-col gap-3">
-        <h2 id="cards-heading" className="text-lg font-semibold">
+      <section aria-labelledby="cards-heading" className="flex flex-col gap-4">
+        <h2 id="cards-heading" className="font-display text-2xl font-semibold">
           Cards
         </h2>
         <CardList cards={cards} />

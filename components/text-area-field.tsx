@@ -27,10 +27,10 @@ export function TextAreaField({ id, name, label, defaultValue, max, error, place
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="font-medium">
+        <label htmlFor={id} className="font-semibold">
           {label}
         </label>
-        <span id={countId} className={count > max ? "text-sm text-red-700" : "text-sm text-black/50"}>
+        <span id={countId} className={count > max ? "text-sm font-semibold text-accent-deep" : "text-sm text-ink-soft"}>
           {count}/{max}
         </span>
       </div>
@@ -44,10 +44,10 @@ export function TextAreaField({ id, name, label, defaultValue, max, error, place
         onChange={(event) => setCount(characterCount(event.target.value))}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${errorId} ${countId}` : countId}
-        className="min-h-24 rounded-md border border-black/20 bg-white px-3 py-2"
+        className="field min-h-24 resize-y"
       />
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-red-700">
+        <p id={errorId} role="alert" className="text-sm font-semibold text-accent-deep">
           {error}
         </p>
       )}

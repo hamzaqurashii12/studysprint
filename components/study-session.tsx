@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { answerCardAction } from "@/app/actions";
+import { BoxPips } from "@/components/box-pips";
+import { Flashcard } from "@/components/flashcard";
 import {
   currentCard,
   gradeCurrentCard,
@@ -38,85 +40,73 @@ export function StudySession({ deckId, deckName, cards }: Props) {
   }
 
   if (!card || isFinished(session)) {
-    const total = session.got + session.missed;
     return (
-      <div className="flex flex-col items-start gap-3 py-6">
-        <h1 className="text-2xl font-semibold">Session complete</h1>
-        <p>
-          You got {session.got} of {total}. Missed: {session.missed}.
+      <section className="paper-card rise flex flex-col items-start gap-5 p-6 sm:p-10">
+        <p className="text-xs font-bold tracking-[0.18em] text-ink-soft uppercase">{deckName}</p>
+        <h1 className="font-display text-4xl font-semibold">Session complete</h1>
+        <p className="text-lg">
+          You got <strong className="text-accent">{session.got}</strong> of {session.got + session.missed}.
+          {" "}Missed: <strong>{session.missed}</strong>.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setSession((s) => restartSession(s))}
-            className="min-h-11 rounded-md bg-foreground px-5 font-medium text-background"
-          >
+        <p className="text-ink-soft">Missed cards are back in box 1, so they come first next time.</p>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <button type="button" autoFocus onClick={() => setSession((s) => restartSession(s))} className="btn btn-primary">
             Study again
           </button>
-          <Link href={`/decks/${deckId}`} className="flex min-h-11 items-center rounded-md border px-5 font-medium">
+          <Link href={`/decks/${deckId}`} className="btn btn-quiet">
             Back to deck
           </Link>
         </div>
-      </div>
+      </section>
     );
   }
 
+  const position = session.position + 1;
+  const total = session.order.length;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3 text-sm text-black/60">
-        <span className="break-words">{deckName}</span>
-        <span className="shrink-0">
-          {session.position + 1} of {session.order.length} · Box {card.box}
-        </span>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <Link href={`/decks/${deckId}`} className="min-w-0 truncate font-semibold text-ink-soft hover:text-ink">
+            ← {deckName}
+          </Link>
+          <BoxPips box={card.box} />
+        </div>
+        <div className="flex items-center gap-3 text-sm text-ink-soft">
+          <span className="shrink-0 font-semibold">
+            {position} of {total}
+          </span>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+            <span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${(session.position / total) * 100}%` }} />
+          </span>
+        </div>
       </div>
 
-      <div className="flex min-h-48 flex-col gap-3 rounded-lg border border-black/10 bg-white p-6">
-        <p className="text-sm text-black/50">Question</p>
-        <p className="text-xl break-words whitespace-pre-line">{card.front}</p>
-        {session.revealed && (
-          <div className="flex flex-col gap-1 border-t border-black/10 pt-3">
-            <p className="text-sm text-black/50">Answer</p>
-            <p className="text-xl break-words whitespace-pre-line">{card.back}</p>
+      <Flashcard key={card.id} front={card.front} back={card.back} revealed={session.revealed} />
+
+      {/* On phones the buttons sit in a bar at the bottom, within thumb reach. */}
+      <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-paper/90 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:p-0">
+        {session.revealed ? (
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" disabled={saving} onClick={() => grade(false)} className="btn btn-quiet min-h-14 text-lg">
+              <span aria-hidden="true">↺</span> Missed it
+            </button>
+            <button type="button" disabled={saving} onClick={() => grade(true)} className="btn btn-primary min-h-14 text-lg">
+              <span aria-hidden="true">✓</span> Got it
+            </button>
           </div>
+        ) : (
+          <button type="button" autoFocus onClick={() => setSession((s) => revealAnswer(s))} className="btn btn-primary min-h-14 text-lg">
+            Show answer
+          </button>
+        )}
+        {error && (
+          <p role="alert" className="text-center text-sm font-semibold text-accent-deep">
+            {error}
+          </p>
         )}
       </div>
-
-      {session.revealed ? (
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => grade(false)}
-            className="min-h-11 rounded-md border border-black/30 font-medium disabled:opacity-60"
-          >
-            Missed it
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => grade(true)}
-            className="min-h-11 rounded-md bg-foreground font-medium text-background disabled:opacity-60"
-          >
-            Got it
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          autoFocus
-          onClick={() => setSession((s) => revealAnswer(s))}
-          className="min-h-11 rounded-md bg-foreground font-medium text-background"
-        >
-          Show answer
-        </button>
-      )}
-
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
     </div>
   );
 }
