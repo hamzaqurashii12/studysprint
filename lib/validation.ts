@@ -2,6 +2,14 @@
 // so the server is the source of truth. The database checks repeat them.
 
 export const DECK_NAME_MAX = 80;
+export const CARD_TEXT_MAX = 200;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True for ids in the form the database creates them (e.g. from a URL or form). */
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}
 
 export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 
@@ -30,4 +38,36 @@ export function validateDeckName(input: string): Validated<string, "name"> {
     };
   }
   return { ok: true, value: name };
+}
+
+type CardSide = "front" | "back";
+
+/** Checks one side of a card; returns its error message, or undefined if it's fine. */
+function cardSideError(label: string, text: string): string | undefined {
+  if (text === "") return `${label} is required`;
+  if (characterCount(text) > CARD_TEXT_MAX) {
+    return `${label} must be ${CARD_TEXT_MAX} characters or fewer`;
+  }
+  return undefined;
+}
+
+/**
+ * Front and back are each required (after trimming) and at most 200 characters.
+ * Every problem is reported at once, so both fields can be fixed in one go.
+ */
+export function validateCard(input: {
+  front: string;
+  back: string;
+}): Validated<{ front: string; back: string }, CardSide> {
+  const front = input.front.trim();
+  const back = input.back.trim();
+
+  const errors: FieldErrors<CardSide> = {};
+  const frontError = cardSideError("Front", front);
+  const backError = cardSideError("Back", back);
+  if (frontError) errors.front = frontError;
+  if (backError) errors.back = backError;
+
+  if (frontError || backError) return { ok: false, errors };
+  return { ok: true, value: { front, back } };
 }
