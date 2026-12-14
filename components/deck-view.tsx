@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AddCardForm } from "@/components/add-card-form";
 import { CardList } from "@/components/card-list";
+import { DeleteDeckButton } from "@/components/delete-deck-button";
 import { cardCountLabel } from "@/lib/format";
 import { getDeck, listCards } from "@/lib/store";
 import { isUuid } from "@/lib/validation";
@@ -43,6 +44,10 @@ export async function DeckView({ params }: { params: Promise<{ id: string }> }) 
           Cards
         </h2>
         <CardList cards={cards} />
+      </section>
+
+      <section aria-label="Delete this deck" className="flex flex-col gap-3 border-t border-line pt-6">
+        <DeleteDeckButton deckId={deck.id} cardCount={cards.length} />
       </section>
     </div>
   );

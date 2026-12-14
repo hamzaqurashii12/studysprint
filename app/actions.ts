@@ -4,6 +4,7 @@
 // its input on the server, because anyone can call these endpoints directly.
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   CARD_NOT_FOUND,
   DECK_NOT_FOUND,
@@ -94,4 +95,22 @@ export async function answerCardAction(cardId: string, correct: boolean): Promis
   revalidatePath(`/decks/${deckId}`);
   revalidatePath("/");
   return { ok: true, box };
+}
+
+/** Deletes a deck and its cards, then goes back to the home page. */
+export async function deleteDeckAction(deckId: string): Promise<{ ok: false; error: string }> {
+  if (typeof deckId !== "string" || !isUuid(deckId)) {
+    return { ok: false, error: DECK_NOT_FOUND };
+  }
+
+  try {
+    const deleted = await store.deleteDeck(deckId);
+    if (!deleted) return { ok: false, error: DECK_NOT_FOUND };
+  } catch (error) {
+    console.error(error);
+    return { ok: false, error: SAVE_FAILED };
+  }
+
+  revalidatePath("/");
+  redirect("/"); // throws, so nothing after this runs
 }

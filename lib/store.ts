@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Box } from "@/lib/leitner";
+import { countByBox, type Box } from "@/lib/leitner";
 import type { Card, Deck, DeckSummary } from "@/lib/types";
 
 // The only module that talks to Supabase. It runs on the server only and uses
@@ -58,16 +58,27 @@ const toCard = (row: CardRow): Card => ({
   createdAt: row.created_at,
 });
 
-/** Every deck, newest first, with how many cards it holds. */
+/** Every deck, newest first, with how many cards it holds in total and per box. */
 export async function listDecks(): Promise<DeckSummary[]> {
   const { data, error } = await db()
     .from("decks")
-    .select("id, name, created_at, cards(count)")
+    .select("id, name, created_at, cards(box)")
     .order("created_at", { ascending: false });
   if (error) fail("listing decks", error);
 
-  const rows = data as (DeckRow & { cards: { count: number }[] })[];
-  return rows.map((row) => ({ ...toDeck(row), cardCount: row.cards[0]?.count ?? 0 }));
+  const rows = data as (DeckRow & { cards: { box: Box }[] })[];
+  return rows.map((row) => ({
+    ...toDeck(row),
+    cardCount: row.cards.length,
+    boxCounts: countByBox(row.cards),
+  }));
+}
+
+/** Deletes a deck; its cards go with it (on delete cascade). False if it didn't exist. */
+export async function deleteDeck(id: string): Promise<boolean> {
+  const { data, error } = await db().from("decks").delete().eq("id", id).select("id");
+  if (error) fail("deleting a deck", error);
+  return (data ?? []).length > 0;
 }
 
 /** One deck, or null if there's no deck with this id. */

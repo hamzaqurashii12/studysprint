@@ -27,6 +27,13 @@ export function studyOrder<T extends Studyable>(cards: readonly T[]): T[] {
   );
 }
 
+/** How many cards sit in each box: [box 1, box 2, box 3, box 4, box 5]. */
+export function countByBox(cards: readonly { box: Box }[]): number[] {
+  const counts = Array<number>(MAX_BOX).fill(0);
+  for (const card of cards) counts[card.box - 1] += 1;
+  return counts;
+}
+
 /** The card to show next, or null when there are none. */
 export function pickNextCard<T extends Studyable>(cards: readonly T[]): T | null {
   return studyOrder(cards)[0] ?? null;

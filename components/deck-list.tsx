@@ -3,6 +3,24 @@ import { connection } from "next/server";
 import { cardCountLabel } from "@/lib/format";
 import { listDecks } from "@/lib/store";
 
+/** How many of a deck's cards are in each box, 1 to 5. */
+function BoxCounts({ counts }: { counts: number[] }) {
+  return (
+    <dl className="grid grid-cols-5 gap-1 text-center" aria-label="Cards per box">
+      {counts.map((count, i) => (
+        <div key={i} className="rounded-md bg-paper px-1 py-1">
+          <dt className="text-[0.7rem] font-semibold text-ink-soft">
+            <span className="sr-only">Box </span>
+            <span aria-hidden="true">B</span>
+            {i + 1}
+          </dt>
+          <dd className="text-sm font-bold">{count}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** The deck list. Reads from the database on every request, never at build time. */
 export async function DeckList() {
   await connection();
@@ -27,7 +45,10 @@ export async function DeckList() {
             <span className="font-display text-xl leading-snug font-semibold break-words group-hover:text-accent">
               {deck.name}
             </span>
-            <span className="text-sm font-semibold text-ink-soft">{cardCountLabel(deck.cardCount)}</span>
+            <span className="flex flex-col gap-2">
+              <span className="text-sm font-semibold text-ink-soft">{cardCountLabel(deck.cardCount)}</span>
+              {deck.cardCount > 0 && <BoxCounts counts={deck.boxCounts} />}
+            </span>
           </Link>
         </li>
       ))}
