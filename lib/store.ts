@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Box } from "@/lib/leitner";
 import type { Card, Deck, DeckSummary } from "@/lib/types";
 
 // The only module that talks to Supabase. It runs on the server only and uses
@@ -53,7 +54,7 @@ const toCard = (row: CardRow): Card => ({
   deckId: row.deck_id,
   front: row.front,
   back: row.back,
-  box: row.box,
+  box: row.box as Box, // the database only allows 1 to 5
   createdAt: row.created_at,
 });
 
@@ -103,4 +104,16 @@ export async function createCard(deckId: string, input: { front: string; back: s
     .single();
   if (error) fail("adding a card", error);
   return toCard(data as CardRow);
+}
+
+/** One card, or null if there's no card with this id. */
+export async function getCard(id: string): Promise<Card | null> {
+  const { data, error } = await db().from("cards").select(CARD_COLUMNS).eq("id", id).maybeSingle();
+  if (error) fail("loading a card", error);
+  return data ? toCard(data as CardRow) : null;
+}
+
+export async function setCardBox(id: string, box: Box): Promise<void> {
+  const { error } = await db().from("cards").update({ box }).eq("id", id);
+  if (error) fail("saving a card's box", error);
 }

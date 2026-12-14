@@ -1,5 +1,7 @@
 // Shapes the app works with (camelCase). The store maps database rows to these.
 
+import type { Box } from "@/lib/leitner";
+
 export type Deck = {
   id: string;
   name: string;
@@ -17,6 +19,6 @@ export type Card = {
   front: string;
   back: string;
   /** Leitner box, 1 (know least) to 5 (know best). New cards start in box 1. */
-  box: number;
+  box: Box;
   createdAt: string;
 };
