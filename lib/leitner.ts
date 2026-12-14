@@ -12,7 +12,7 @@ export function nextBox(box: Box, correct: boolean): Box {
   return Math.min(box + 1, MAX_BOX) as Box;
 }
 
-type Studyable = { id: string; box: number; createdAt: string };
+type Studyable = { id: string; box: Box; createdAt: string };
 
 /**
  * The order a study session shows cards in: lowest box first, then oldest

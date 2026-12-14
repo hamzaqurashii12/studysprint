@@ -3,21 +3,21 @@
 import { useState, useTransition } from "react";
 import { deleteDeckAction } from "@/app/actions";
 import { cardCountLabel } from "@/lib/format";
-import { SAVE_FAILED } from "@/lib/forms";
 
 /** "Delete deck" with an "Are you sure?" step. On success the server redirects home. */
 export function DeleteDeckButton({ deckId, cardCount }: { deckId: string; cardCount: number }) {
   const [confirming, setConfirming] = useState(false);
-  const [cancelled, setCancelled] = useState(false);
+  const [focusDeleteButton, setFocusDeleteButton] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, startDeleting] = useTransition();
 
   function confirmDelete() {
     setError(null);
     startDeleting(async () => {
-      // On success the server redirects to the home page, so only failures come back.
-      const result = await deleteDeckAction(deckId).catch(() => ({ ok: false as const, error: SAVE_FAILED }));
-      if (result && !result.ok) setError(result.error);
+      // On success the action redirects home: Next rejects this promise with a
+      // redirect that its RedirectBoundary handles, so only failures resolve here.
+      const result = await deleteDeckAction(deckId);
+      setError(result.error);
     });
   }
 
@@ -25,7 +25,7 @@ export function DeleteDeckButton({ deckId, cardCount }: { deckId: string; cardCo
     return (
       <button
         type="button"
-        autoFocus={cancelled}
+        autoFocus={focusDeleteButton}
         onClick={() => setConfirming(true)}
         className="btn btn-quiet self-start text-accent-deep"
       >
@@ -49,7 +49,7 @@ export function DeleteDeckButton({ deckId, cardCount }: { deckId: string; cardCo
           disabled={deleting}
           onClick={() => {
             setConfirming(false);
-            setCancelled(true);
+            setFocusDeleteButton(true); // put focus back where it was
           }}
           className="btn btn-quiet"
         >

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { answerCardAction } from "@/app/actions";
+import { ANSWER_NOT_SAVED, CARD_GONE, CARD_NOT_FOUND } from "@/lib/forms";
 import { BoxPips } from "@/components/box-pips";
 import { Flashcard } from "@/components/flashcard";
 import {
@@ -14,8 +15,6 @@ import {
   startSession,
   type StudyCard,
 } from "@/lib/study-session";
-
-const SAVE_ERROR = "Couldn't save your answer. Try again.";
 
 type Props = { deckId: string; deckName: string; cards: StudyCard[] };
 
@@ -32,10 +31,11 @@ export function StudySession({ deckId, deckName, cards }: Props) {
       // The server works out and saves the new box; only then do we move on.
       const result = await answerCardAction(card.id, correct).catch(() => null);
       if (!result?.ok) {
-        setError(SAVE_ERROR);
+        setError(result?.error === CARD_NOT_FOUND ? CARD_GONE : ANSWER_NOT_SAVED);
         return;
       }
-      setSession((s) => gradeCurrentCard(s, correct));
+      // Keep the box the server actually saved (it wins over a local guess).
+      setSession((s) => gradeCurrentCard(s, correct, result.box));
     });
   }
 

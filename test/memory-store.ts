@@ -1,6 +1,7 @@
 import { countByBox, type Box } from "@/lib/leitner";
 import type * as RealStore from "@/lib/store";
 import type { Card, Deck, DeckSummary } from "@/lib/types";
+import type { CardText } from "@/lib/validation";
 
 /**
  * In-memory stand-in for lib/store.ts (the only module that talks to Supabase).
@@ -48,7 +49,7 @@ export function createMemoryStore() {
       return cards.filter((card) => card.deckId === deckId).sort(newestFirst);
     },
 
-    async createCard(deckId: string, input: { front: string; back: string }): Promise<Card> {
+    async createCard(deckId: string, input: CardText): Promise<Card> {
       const card: Card = { id: crypto.randomUUID(), deckId, ...input, box: 1, createdAt: nextTimestamp() };
       cards.push(card);
       return card;

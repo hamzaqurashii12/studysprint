@@ -47,7 +47,7 @@ export async function DeckList() {
             </span>
             <span className="flex flex-col gap-2">
               <span className="text-sm font-semibold text-ink-soft">{cardCountLabel(deck.cardCount)}</span>
-              {deck.cardCount > 0 && <BoxCounts counts={deck.boxCounts} />}
+              <BoxCounts counts={deck.boxCounts} />
             </span>
           </Link>
         </li>

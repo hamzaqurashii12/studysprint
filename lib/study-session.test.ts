@@ -48,6 +48,14 @@ describe("study session", () => {
     expect({ got: session.got, missed: session.missed }).toEqual({ got: 2, missed: 1 });
   });
 
+  it("keeps the box the server saved, even if it differs from the local guess", () => {
+    // e.g. another tab already moved this card: the server's answer wins.
+    let session = startSession([card("a", 2, 0)]);
+    session = gradeCurrentCard(revealAnswer(session), true, 4);
+
+    expect(session.cards[0].box).toBe(4);
+  });
+
   it("studies again with the updated boxes, so a missed card comes first", () => {
     let session = startSession([card("a", 1, 0), card("b", 2, 1)]);
     session = gradeCurrentCard(revealAnswer(session), true); // a: box 1 -> 2

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** done
+**Status:** resolved
 
 - [x] The home page shows a "New deck" form and the deck list, or a friendly "No decks yet" state.
 - [x] Saving "Biology" stores the deck in Supabase and shows it at the top of the list without a manual reload. The form then clears (AC-1, AC-5).

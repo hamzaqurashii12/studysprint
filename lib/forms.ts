@@ -38,3 +38,5 @@ export type AnswerResult = { ok: true; box: Box } | { ok: false; error: string }
 export const SAVE_FAILED = "Something went wrong. Try again.";
 export const DECK_NOT_FOUND = "Deck not found";
 export const CARD_NOT_FOUND = "Card not found";
+export const ANSWER_NOT_SAVED = "Couldn't save your answer. Try again.";
+export const CARD_GONE = "This card no longer exists (it may have been deleted). Go back to the deck.";

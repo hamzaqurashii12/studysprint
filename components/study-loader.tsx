@@ -1,18 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { StudySession } from "@/components/study-session";
-import { getDeck, listCards } from "@/lib/store";
-import { isUuid } from "@/lib/validation";
+import { loadDeckWithCards } from "@/lib/load-deck";
 
 /** Loads a deck's cards (per request) and starts a study session. */
 export async function StudyLoader({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  await connection();
-  if (!isUuid(id)) notFound();
-
-  const [deck, cards] = await Promise.all([getDeck(id), listCards(id)]);
-  if (!deck) notFound();
+  const { deck, cards } = await loadDeckWithCards(params);
 
   if (cards.length === 0) {
     return (
@@ -26,6 +18,5 @@ export async function StudyLoader({ params }: { params: Promise<{ id: string }> 
     );
   }
 
-  const studyCards = cards.map(({ id, front, back, box, createdAt }) => ({ id, front, back, box, createdAt }));
-  return <StudySession deckId={deck.id} deckName={deck.name} cards={studyCards} />;
+  return <StudySession deckId={deck.id} deckName={deck.name} cards={cards} />;
 }

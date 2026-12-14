@@ -40,7 +40,9 @@ export function validateDeckName(input: string): Validated<string, "name"> {
   return { ok: true, value: name };
 }
 
-type CardSide = "front" | "back";
+/** The two sides of a card, as typed. */
+export type CardText = { front: string; back: string };
+export type CardSide = keyof CardText;
 
 /** Checks one side of a card; returns its error message, or undefined if it's fine. */
 function cardSideError(label: string, text: string): string | undefined {
@@ -52,15 +54,20 @@ function cardSideError(label: string, text: string): string | undefined {
 }
 
 /**
+ * Forms submit textarea line breaks as "\r\n" while the on-screen counter sees
+ * "\n". Normalising to "\n" makes the server count (and store) what people see.
+ */
+function normaliseLineBreaks(text: string): string {
+  return text.replace(/\r\n?/g, "\n");
+}
+
+/**
  * Front and back are each required (after trimming) and at most 200 characters.
  * Every problem is reported at once, so both fields can be fixed in one go.
  */
-export function validateCard(input: {
-  front: string;
-  back: string;
-}): Validated<{ front: string; back: string }, CardSide> {
-  const front = input.front.trim();
-  const back = input.back.trim();
+export function validateCard(input: CardText): Validated<CardText, CardSide> {
+  const front = normaliseLineBreaks(input.front).trim();
+  const back = normaliseLineBreaks(input.back).trim();
 
   const errors: FieldErrors<CardSide> = {};
   const frontError = cardSideError("Front", front);

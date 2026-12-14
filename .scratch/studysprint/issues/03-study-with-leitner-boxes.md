@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (Add cards to a deck, with validation)
 
-**Status:** done
+**Status:** resolved
 
 - [x] The deck page has a Study button. An empty deck shows "No cards to study yet" with a link back to the deck (AC-15).
 - [x] With cards in boxes 3, 1 and 2, the box-1 card comes first, then box 2, then box 3. Within a box, the oldest card comes first (AC-16, AC-17).
