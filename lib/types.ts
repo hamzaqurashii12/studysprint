@@ -11,6 +11,8 @@ export type Deck = {
 /** A deck as shown in the deck list. */
 export type DeckSummary = Deck & {
   cardCount: number;
+  /** How many cards are in each box: [box 1, box 2, box 3, box 4, box 5]. */
+  boxCounts: number[];
 };
 
 export type Card = {

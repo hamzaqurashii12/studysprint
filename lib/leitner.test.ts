@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, pickNextCard, studyOrder, type Box } from "@/lib/leitner";
+import { countByBox, nextBox, pickNextCard, studyOrder, type Box } from "@/lib/leitner";
 
 /** A card created `minute` minutes after 09:00 on 1 Jan 2026. */
 const card = (id: string, box: Box, minute = 0) => ({
@@ -49,6 +49,17 @@ describe("pickNextCard", () => {
 
   it("returns null when there are no cards", () => {
     expect(pickNextCard([])).toBeNull();
+  });
+});
+
+describe("countByBox", () => {
+  it("counts how many cards sit in each of boxes 1 to 5", () => {
+    const boxes: Box[] = [1, 1, 3, 5, 2, 1];
+    expect(countByBox(boxes.map((box) => ({ box })))).toEqual([3, 1, 1, 0, 1]);
+  });
+
+  it("gives five zeros for a deck with no cards", () => {
+    expect(countByBox([])).toEqual([0, 0, 0, 0, 0]);
   });
 });
 
