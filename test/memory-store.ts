@@ -1,5 +1,5 @@
 import type * as RealStore from "@/lib/store";
-import type { Deck, DeckSummary } from "@/lib/types";
+import type { Card, Deck, DeckSummary } from "@/lib/types";
 
 /**
  * In-memory stand-in for lib/store.ts (the only module that talks to Supabase).
@@ -8,23 +8,41 @@ import type { Deck, DeckSummary } from "@/lib/types";
  */
 export function createMemoryStore() {
   let decks: Deck[] = [];
+  let cards: Card[] = [];
   let clock = 0;
 
   // Every new row gets a later timestamp than the one before, so
   // "newest first" and "oldest first" orderings are testable.
   const nextTimestamp = () => new Date(Date.UTC(2026, 0, 1, 9, 0, clock++)).toISOString();
+  const newestFirst = (a: { createdAt: string }, b: { createdAt: string }) =>
+    b.createdAt.localeCompare(a.createdAt);
 
   const store = {
     async listDecks(): Promise<DeckSummary[]> {
-      return [...decks]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((deck) => ({ ...deck, cardCount: 0 }));
+      return [...decks].sort(newestFirst).map((deck) => ({
+        ...deck,
+        cardCount: cards.filter((card) => card.deckId === deck.id).length,
+      }));
+    },
+
+    async getDeck(id: string): Promise<Deck | null> {
+      return decks.find((deck) => deck.id === id) ?? null;
     },
 
     async createDeck(name: string): Promise<Deck> {
       const deck: Deck = { id: crypto.randomUUID(), name, createdAt: nextTimestamp() };
       decks.push(deck);
       return deck;
+    },
+
+    async listCards(deckId: string): Promise<Card[]> {
+      return cards.filter((card) => card.deckId === deckId).sort(newestFirst);
+    },
+
+    async createCard(deckId: string, input: { front: string; back: string }): Promise<Card> {
+      const card: Card = { id: crypto.randomUUID(), deckId, ...input, box: 1, createdAt: nextTimestamp() };
+      cards.push(card);
+      return card;
     },
   } satisfies typeof RealStore;
 
@@ -33,6 +51,7 @@ export function createMemoryStore() {
     /** Empties the fake between tests. */
     reset() {
       decks = [];
+      cards = [];
       clock = 0;
     },
   };
