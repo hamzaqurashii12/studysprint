@@ -41,14 +41,14 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         autoFocus={focusBack}
       />
       {state.message && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm font-semibold text-accent-deep">
           {state.message}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 self-start rounded-md bg-foreground px-5 font-medium text-background disabled:opacity-60"
+        className="btn btn-primary self-stretch sm:self-start"
       >
         {pending ? "Saving…" : "Add card"}
       </button>

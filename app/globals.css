@@ -1,16 +1,187 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fbf8f3;
-  --foreground: #1f1d1a;
+/*
+  StudySprint design: "an index card on a warm paper desk".
+  - Paper: warm off-white with a faint grain. Ink: near-black brown.
+  - One accent: vermilion ink (#b93c14), like a red pencil. White on it is 5.6:1
+    and it is 5.0:1 on the paper, so it passes WCAG AA for text.
+  - Type: Newsreader (display, card text) + Atkinson Hyperlegible Next (UI).
+  - Motion: one staggered rise on load; the study card flips in 3D.
+    With prefers-reduced-motion the flip becomes a cross-fade and nothing rises.
+*/
+
+@theme {
+  --color-paper: #f7f2e8;
+  --color-paper-deep: #efe6d6;
+  --color-card: #fffdf8;
+  --color-ink: #23201b;
+  --color-ink-soft: #5f574c;
+  --color-line: #e2d7c5;
+  --color-accent: #b93c14;
+  --color-accent-deep: #9a3110;
+  --color-accent-wash: #f6ddd2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--color-paper);
+  /* Faint paper grain (an inline SVG noise texture). */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Buttons: at least 44px tall for thumbs. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  transition: background-color 150ms, border-color 150ms, transform 100ms;
+  cursor: pointer;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-deep);
+}
+.btn-quiet {
+  background: var(--color-card);
+  color: var(--color-ink);
+  border: 1.5px solid color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+.btn-quiet:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+
+/* Text inputs. */
+.field {
+  width: 100%;
+  background: var(--color-card);
+  border: 1.5px solid var(--color-line);
+  border-radius: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.field::placeholder {
+  color: color-mix(in srgb, var(--color-ink-soft) 75%, transparent);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-wash);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-accent-deep);
+}
+
+/* A sheet of card stock with a soft shadow. */
+.paper-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 0 rgb(60 40 20 / 0.04),
+    0 14px 30px -20px rgb(60 40 20 / 0.45);
+}
+
+/* Index-card ruling: a vermilion header rule, then faint lines. */
+.ruled {
+  background-image:
+    linear-gradient(var(--color-accent), var(--color-accent)),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(2rem - 1px),
+      rgb(35 32 27 / 0.07) calc(2rem - 1px),
+      rgb(35 32 27 / 0.07) 2rem
+    );
+  /* Lines start under the header rule, like a real index card. */
+  background-size: 100% 2px, 100% calc(100% - 3.25rem);
+  background-position: 0 3.25rem, 0 3.25rem;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* The study card: two faces in one grid cell, flipped in 3D. */
+.flashcard {
+  perspective: 1600px;
+}
+.flashcard-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.flashcard[data-flipped="true"] .flashcard-inner {
+  transform: rotateY(180deg);
+}
+.flashcard-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+.flashcard[data-flipped="false"] .flashcard-back {
+  visibility: hidden;
+}
+/* The answer face gets focus only so screen readers announce it; it is not a control. */
+.flashcard-back:focus {
+  outline: none;
+}
+
+/* One orchestrated entrance: items rise in sequence (set --i per item). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+  .flashcard-inner,
+  .flashcard[data-flipped="true"] .flashcard-inner {
+    transform: none;
+    transition: none;
+  }
+  .flashcard-face {
+    transition: opacity 200ms ease;
+  }
+  .flashcard-back,
+  .flashcard[data-flipped="true"] .flashcard-front {
+    transform: none;
+    opacity: 0;
+  }
+  .flashcard[data-flipped="true"] .flashcard-back {
+    opacity: 1;
+  }
 }

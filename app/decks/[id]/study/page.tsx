@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Study" };
 
 export default function StudyPage({ params }: PageProps<"/decks/[id]/study">) {
   return (
-    <Suspense fallback={<p className="text-black/60">Getting your cards ready…</p>}>
+    <Suspense fallback={<p className="text-ink-soft">Getting your cards ready…</p>}>
       <StudyLoader params={params} />
     </Suspense>
   );
