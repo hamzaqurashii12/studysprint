@@ -2,7 +2,7 @@
 
 A small flashcard app. Create decks, add cards (question on the front, answer on the back), then study them with **Leitner boxes**: cards you miss come back first, and cards you know come back less often.
 
-**Live app:** _added after the first Vercel deploy_
+**Live app:** https://studysprint-gilt.vercel.app
 
 Built for the "Build and Ship StudySprint" assignment. The focus is the engineering process: skills in Claude Code → PRD → tickets → test-first build on git branches → GitHub → Vercel + Supabase.
 
@@ -81,6 +81,8 @@ A GitHub Action ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs li
 1. Import this GitHub repo in Vercel (**Add New… → Project**). The Next.js preset is detected automatically.
 2. Before you deploy, add the environment variables `SUPABASE_URL` and `SUPABASE_SECRET_KEY` with the same values as in `.env.local`.
 3. Deploy. After that, every push to `main` redeploys. If you change an environment variable later, redeploy so it takes effect.
+
+[`vercel.json`](vercel.json) runs the server functions in London (`lhr1`), next to the Supabase database (West Europe, London), so each database query is a short local hop.
 
 ## Security
 

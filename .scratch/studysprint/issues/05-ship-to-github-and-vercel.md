@@ -4,14 +4,14 @@
 
 **Blocked by:** 01 (Create and list decks). Deploy early: every later ticket then redeploys itself.
 
-**Status:** claimed (waiting on the owner's GitHub, Supabase and Vercel accounts)
+**Status:** claimed (only step left: switch the GitHub repo to Public)
 
 - [ ] A public GitHub repo holds every commit and the ticket branches. There's no `.env` file or key anywhere in its history (AC-30).
-- [ ] The Vercel project is imported from GitHub, both environment variables are set (Production and Preview), and the deploy succeeds.
-- [ ] The smoke test passes on the live URL: create a deck, add 3 cards, study them, and see the boxes change on the deck page (AC-29).
-- [ ] A push to `main` triggers a new production deploy automatically.
+- [x] The Vercel project is imported from GitHub, both environment variables are set (Production and Preview), and the deploy succeeds.
+- [x] The smoke test passes on the live URL: create a deck, add 3 cards, study them, and see the boxes change on the deck page (AC-29).
+- [x] A push to `main` triggers a new production deploy automatically.
 - [x] The README explains local setup, the schema step, the environment variable names (never their values) and the live URL.
-- [~] (Stretch) A GitHub Action runs lint, test and build on every push and pull request, and it's green on `main` (AC-33).
+- [x] (Stretch) A GitHub Action runs lint, test and build on every push and pull request, and it's green on `main` (AC-33).
 
 ## Comments
 
@@ -27,3 +27,16 @@
   3. create the empty public GitHub repo, then push `main` and the ticket branches
   4. import the repo into Vercel with both variables
   5. run the smoke test on the live URL and confirm the Action is green
+
+**Deployed.** Live at https://studysprint-gilt.vercel.app.
+
+- **Supabase:** project `studysprint` in West Europe (London), on the free plan; `supabase/schema.sql` ran with "Success. No rows returned". The new project had "Grant API access to new tables automatically" **off**, so the explicit grants to `service_role` in the schema are what make the secret key work. The public (publishable) key gets `permission denied` on both tables (AC-27 checked against the real project).
+- **Vercel:** imported from GitHub (`main`, Next.js preset), with `SUPABASE_URL` and `SUPABASE_SECRET_KEY` set for Production and Preview. The first build took 33 s. Its 2 build warnings are npm notices: Vercel's own `cache-dir` config, and the scaffold's ESLint 10 vs `eslint-plugin-import` peer range. Neither affects the app.
+- **Smoke test on the live URL (AC-29) passed in a headless browser:**
+  - the "Biology basics" demo deck is visible
+  - "Deck name is required" / "Front is required" / "Back must be 200 characters or fewer" appear
+  - 3 cards were added and studied (Got it, Missed it, Got it), giving boxes 2, 1, 2 and "You got 2 of 3"
+  - the test deck was deleted through "Are you sure?"
+- **CI:** all 5 GitHub Actions runs are green so far.
+- **Region:** responses came from `sin1::iad1`, meaning Vercel's Singapore edge, functions in Washington, and the database in London. `vercel.json` now pins the functions to `lhr1` (London) next to the database. This push also checks that a push to `main` redeploys by itself.
+- **Still open:** the repo is **private**. The brief needs it public, so the owner switches it in Settings → General → Danger Zone.
