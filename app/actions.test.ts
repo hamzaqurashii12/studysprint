@@ -6,7 +6,7 @@ vi.mock("@/lib/store", async () => (await import("@/test/memory-store")).createM
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import * as store from "@/lib/store";
-import { addCardAction, createDeckAction } from "@/app/actions";
+import { addCardAction, answerCardAction, createDeckAction } from "@/app/actions";
 import { initialCardForm, initialDeckForm } from "@/lib/forms";
 import type { MemoryStore } from "@/test/memory-store";
 
@@ -86,6 +86,40 @@ describe("addCardAction", () => {
 
       expect(state.status).toBe("error");
       expect(state.message).toBe("Deck not found");
+    },
+  );
+});
+
+describe("answerCardAction", () => {
+  /** A saved card that currently sits in `box`. */
+  async function cardInBox(box: 1 | 2 | 3 | 4 | 5) {
+    const deck = await store.createDeck("Biology");
+    const card = await store.createCard(deck.id, { front: "What is ATP?", back: "Energy" });
+    await store.setCardBox(card.id, box);
+    return card;
+  }
+
+  it("Got it on a box-2 card stores box 3, worked out on the server", async () => {
+    const card = await cardInBox(2);
+
+    const result = await answerCardAction(card.id, true);
+
+    expect(result).toEqual({ ok: true, box: 3 });
+    expect((await store.getCard(card.id))?.box).toBe(3);
+  });
+
+  it("Missed it on a box-4 card stores box 1", async () => {
+    const card = await cardInBox(4);
+
+    await answerCardAction(card.id, false);
+
+    expect((await store.getCard(card.id))?.box).toBe(1);
+  });
+
+  it.each(["not-a-uuid", "6f1c1f9e-2a7a-4c3e-9b1e-1a2b3c4d5e6f"])(
+    'returns "Card not found" for card id %s',
+    async (cardId) => {
+      expect(await answerCardAction(cardId, true)).toEqual({ ok: false, error: "Card not found" });
     },
   );
 });

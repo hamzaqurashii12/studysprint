@@ -1,3 +1,4 @@
+import type { Box } from "@/lib/leitner";
 import type * as RealStore from "@/lib/store";
 import type { Card, Deck, DeckSummary } from "@/lib/types";
 
@@ -43,6 +44,14 @@ export function createMemoryStore() {
       const card: Card = { id: crypto.randomUUID(), deckId, ...input, box: 1, createdAt: nextTimestamp() };
       cards.push(card);
       return card;
+    },
+
+    async getCard(id: string): Promise<Card | null> {
+      return cards.find((card) => card.id === id) ?? null;
+    },
+
+    async setCardBox(id: string, box: Box): Promise<void> {
+      cards = cards.map((card) => (card.id === id ? { ...card, box } : card));
     },
   } satisfies typeof RealStore;
 
